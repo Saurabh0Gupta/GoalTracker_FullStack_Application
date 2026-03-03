@@ -1,0 +1,142 @@
+<!-- Overlay -->
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4 animate-fadeIn"
+  (click)="cancel()"
+>
+
+  <!-- Modal -->
+  <div
+    *ngIf="goal"
+    (click)="$event.stopPropagation()"
+    class="w-full max-w-lg max-h-[95vh] sm:max-h-[90vh] overflow-y-auto
+           bg-white rounded-xl shadow-xl animate-slideUp"
+  >
+
+    <!-- Header -->
+    <div class="flex justify-between items-center px-4 py-3 sm:px-6 sm:py-4 border-b">
+      <h2 class="text-lg sm:text-xl font-semibold text-gray-800">Rate Goal</h2>
+
+      <button
+        (click)="cancel()"
+        class="text-xl sm:text-2xl text-gray-400 hover:text-gray-700 transition"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="p-4 sm:p-6">
+
+      <!-- Goal Info -->
+      <div class="mb-4 sm:mb-8 p-3 sm:p-5 bg-gray-50 rounded-lg">
+        <h3 class="text-base sm:text-lg font-semibold text-gray-800 mb-1">
+          {{ goal.title }}
+        </h3>
+
+        <p *ngIf="goal.description" class="text-xs sm:text-sm text-gray-500">
+          {{ goal.description }}
+        </p>
+
+        <p class="mt-2 sm:mt-3 text-sm sm:text-base font-semibold text-indigo-600">
+          Current streak: {{ goal.currentStreak }} days 🔥
+        </p>
+      </div>
+
+      <!-- Rating -->
+      <div class="mb-4 sm:mb-8">
+        <p class="text-sm sm:text-lg font-semibold text-center mb-4 sm:mb-6 text-gray-800">
+          How did you do today?
+        </p>
+
+        <!-- Stars -->
+        <div class="flex gap-1 sm:gap-2 mb-3 sm:mb-4">
+          <button
+            *ngFor="let star of getStarsArray()"
+            (click)="selectRating(star)"
+            class="flex flex-col items-center flex-1 p-2 sm:p-4 rounded-lg border-2 transition
+                   hover:-translate-y-1 hover:border-indigo-500"
+            [ngClass]="selectedRating >= star
+              ? 'border-indigo-500 bg-indigo-50'
+              : 'border-gray-200'"
+          >
+            <span
+              class="text-xl sm:text-2xl mb-0.5 sm:mb-1 transition"
+              [ngClass]="selectedRating >= star ? 'scale-125' : ''"
+            >
+              {{ selectedRating >= star ? '⭐' : '☆' }}
+            </span>
+
+            <span class="text-xs text-gray-500">
+              {{ star }}
+            </span>
+          </button>
+        </div>
+
+        <!-- Labels -->
+        <div class="flex justify-between text-xs text-gray-500 mb-3 sm:mb-4">
+          <span>Poor</span>
+          <span class="text-center flex-1">Average</span>
+          <span class="text-right">Excellent</span>
+        </div>
+
+        <!-- Selected label -->
+        <p *ngIf="selectedRating > 0"
+           class="text-center text-base sm:text-lg font-semibold text-indigo-600">
+          {{ ratingLabels[selectedRating] }}
+        </p>
+      </div>
+
+      <!-- Notes -->
+      <div>
+        <label class="block mb-1.5 sm:mb-2 text-sm sm:text-base font-medium text-gray-700">
+          Notes (optional)
+        </label>
+
+        <textarea
+          [(ngModel)]="notes"
+          [maxlength]="maxNotesLength"
+          rows="3"
+          placeholder="How did it go? Any reflections?"
+          class="w-full rounded-lg border px-3 py-2 text-sm sm:text-base outline-none
+                 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+        ></textarea>
+
+        <div class="text-xs text-gray-500 mt-1">
+          {{ notes.length }} / {{ maxNotesLength }} characters
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="flex gap-2 sm:gap-4 p-4 sm:p-6 border-t">
+
+      <button
+        (click)="cancel()"
+        class="flex-1 py-2 sm:py-2.5 rounded-lg border border-gray-300 text-sm sm:text-base
+               text-gray-700 font-medium hover:bg-gray-100 transition"
+      >
+        Cancel
+      </button>
+
+      <button
+        (click)="saveRating()"
+        [disabled]="selectedRating === 0 || submitting"
+        class="flex-1 py-2 sm:py-2.5 rounded-lg text-sm sm:text-base text-white font-semibold transition
+               bg-indigo-600 hover:bg-indigo-700
+               disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <span *ngIf="!submitting">Save Rating</span>
+        <span *ngIf="submitting" class="flex items-center justify-center gap-2">
+          <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          Saving...
+        </span>
+      </button>
+
+    </div>
+
+  </div>
+</div>

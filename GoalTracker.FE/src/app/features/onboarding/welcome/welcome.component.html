@@ -1,0 +1,53 @@
+<div class="flex items-center justify-center min-h-screen bg-gradient-to-r from-indigo-500 to-purple-600 p-6">
+    <div class="bg-white p-10 md:px-8 md:py-10 rounded-md max-w-lg w-full text-center shadow">
+  
+      <div class="text-[80px] mb-6">👋</div>
+  
+      <h1 class="mb-2 text-gray-900 text-3xl font-semibold">
+        Welcome, {{userName}} !
+      </h1>
+  
+      <p class="text-gray-500 text-lg mb-8">
+        Let's set up your first goals
+      </p>
+  
+      <div class="bg-gray-50 p-8 rounded-md mb-8">
+        <div class="text-[72px] mb-4">🎯</div>
+        <p class="text-gray-500 text-base">
+          Track what matters to you with simple evening reflections
+        </p>
+      </div>
+  
+      <div class="text-left mb-8 space-y-4">
+        <div class="flex items-center text-lg text-gray-900">
+          <span class="text-green-500 font-bold mr-4 text-xl">✓</span>
+          <span>Set 3-7 daily goals</span>
+        </div>
+  
+        <div class="flex items-center text-lg text-gray-900">
+          <span class="text-green-500 font-bold mr-4 text-xl">✓</span>
+          <span>Rate your progress (1-5)</span>
+        </div>
+  
+        <div class="flex items-center text-lg text-gray-900">
+          <span class="text-green-500 font-bold mr-4 text-xl">✓</span>
+          <span>Build meaningful streaks</span>
+        </div>
+      </div>
+  
+      <button
+        class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded-md transition"
+        (click)="getStarted()"
+      >
+        Get Started
+      </button>
+  
+      <div class="mt-8 flex justify-center gap-2">
+        <span class="w-8 h-3 bg-blue-600 rounded-md transition-all duration-300"></span>
+        <span class="w-3 h-3 bg-gray-300 rounded-full transition-all duration-300"></span>
+        <span class="w-3 h-3 bg-gray-300 rounded-full transition-all duration-300"></span>
+      </div>
+  
+    </div>
+  </div>
+  

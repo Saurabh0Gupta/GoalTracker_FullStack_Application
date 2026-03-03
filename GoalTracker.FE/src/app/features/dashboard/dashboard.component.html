@@ -1,0 +1,452 @@
+<div class="min-h-screen bg-gray-50">
+
+  <!-- ── Header ─────────────────────────────────────── -->
+  <header class="sticky top-0 z-10 bg-white shadow-sm px-4 py-3 sm:px-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+
+      <!-- Greeting -->
+      <div>
+        <p class="text-xs text-gray-500">Welcome back,</p>
+        <h1 class="text-lg sm:text-xl font-bold text-gray-800 leading-tight">
+          {{ userName }} 👋
+        </h1>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button
+          (click)="addGoal()"
+          class="flex items-center gap-1.5 px-3 py-2 sm:px-4 rounded-lg text-sm font-semibold text-white
+                 bg-gradient-to-br from-indigo-500 to-purple-600
+                 hover:-translate-y-0.5 transition-transform"
+        >
+          <span class="text-base leading-none">+</span>
+          <span class="hidden sm:inline">Add Goal</span>
+        </button>
+
+        <button
+          (click)="logout()"
+          title="Log out"
+          class="p-2 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1" />
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ── Today's Summary Bar ─────────────────────── -->
+    <div *ngIf="!loading && goals.length > 0"
+         class="mb-5 flex items-center justify-between px-4 py-3 rounded-xl
+                bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">📊</span>
+        <span class="text-sm font-medium text-gray-700">
+          Today: <span class="font-bold text-indigo-600">{{ ratedTodayCount }}</span>
+          of
+          <span class="font-bold text-gray-800">{{ goals.length }}</span>
+          goals rated
+        </span>
+      </div>
+      <span *ngIf="ratedTodayCount === goals.length"
+            class="text-xs font-semibold text-green-600 bg-green-100 px-2 py-1 rounded-full">
+        All done! ✓
+      </span>
+    </div>
+
+    <!-- ── Loading Skeletons ───────────────────────── -->
+    <div *ngIf="loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+      <div *ngFor="let i of [1,2,3]"
+           class="bg-white rounded-xl shadow-sm p-4 sm:p-6 animate-pulse">
+        <div class="flex justify-between mb-3">
+          <div class="h-5 bg-gray-200 rounded w-2/3"></div>
+          <div class="h-5 bg-gray-200 rounded w-12"></div>
+        </div>
+        <div class="h-3 bg-gray-100 rounded w-1/2 mb-5"></div>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="h-14 bg-gray-100 rounded-lg"></div>
+          <div class="h-14 bg-gray-100 rounded-lg"></div>
+        </div>
+        <div class="h-10 bg-gray-200 rounded-lg"></div>
+      </div>
+    </div>
+
+    <!-- ── Goals Grid ──────────────────────────────── -->
+    <div *ngIf="!loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+
+      <div *ngFor="let goal of goals"
+           class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100
+                  transition hover:shadow-md">
+
+        <!-- Card Header -->
+        <div class="flex justify-between items-start mb-2">
+          <h3 class="text-base sm:text-lg font-semibold text-gray-800 flex-1 pr-2 leading-snug">
+            {{ goal.title }}
+          </h3>
+          <span class="text-lg sm:text-xl font-bold text-indigo-500 shrink-0">
+            {{ goal.currentStreak }} {{ getStreakEmoji(goal.currentStreak) }}
+          </span>
+        </div>
+
+        <!-- Description -->
+        <p *ngIf="goal.description" class="text-gray-500 text-sm mb-3 line-clamp-2">
+          {{ goal.description }}
+        </p>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-2 gap-2 sm:gap-3 mb-3 p-3 rounded-lg bg-gray-50">
+          <div>
+            <p class="text-xs text-gray-400 mb-0.5">Current Streak</p>
+            <p class="text-base font-bold text-gray-800">{{ goal.currentStreak }} <span class="text-xs font-normal text-gray-500">days</span></p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-400 mb-0.5">Best Streak</p>
+            <p class="text-base font-bold text-gray-800">{{ goal.bestStreak }} <span class="text-xs font-normal text-gray-500">days</span></p>
+          </div>
+        </div>
+
+        <!-- Stats / Edit / Delete -->
+        <div class="flex gap-1.5 mb-2">
+          <button
+            (click)="openStats(goal)"
+            class="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg border border-gray-200
+                   text-xs font-medium text-gray-600 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-600 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            Stats
+          </button>
+
+          <button
+            (click)="openEdit(goal)"
+            class="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg border border-gray-200
+                   text-xs font-medium text-gray-600 hover:bg-gray-50 hover:border-indigo-300 hover:text-indigo-600 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+            </svg>
+            Edit
+          </button>
+
+          <button
+            (click)="confirmDelete(goal)"
+            class="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg border border-gray-200
+                   text-xs font-medium text-gray-600 hover:bg-red-50 hover:border-red-300 hover:text-red-600 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+            Delete
+          </button>
+        </div>
+
+        <!-- Rate Button -->
+        <button
+          (click)="rateGoal(goal.id)"
+          [disabled]="goal.isCompletedToday"
+          class="w-full py-2.5 rounded-lg text-sm font-semibold text-white transition
+                 bg-gradient-to-br from-indigo-500 to-purple-600
+                 disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          {{ goal.isCompletedToday ? '✓ Rated Today' : '⭐ Rate Today' }}
+        </button>
+
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="goals.length === 0"
+           class="col-span-full flex flex-col items-center justify-center py-16 text-center px-4">
+        <div class="text-6xl mb-4">🎯</div>
+        <h2 class="text-lg font-semibold text-gray-700 mb-2">No goals yet</h2>
+        <p class="text-sm text-gray-500 mb-6">Start by adding your first goal and build a streak!</p>
+        <button
+          (click)="addGoal()"
+          class="px-6 py-3 rounded-xl text-white font-semibold text-sm
+                 bg-gradient-to-br from-indigo-500 to-purple-600
+                 hover:-translate-y-0.5 transition-transform shadow-md"
+        >
+          + Add Your First Goal
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Edit Goal Sheet ─────────────────────────────── -->
+<div *ngIf="editingGoal"
+     class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 animate-fadeIn"
+     (click)="closeEdit()">
+
+  <div (click)="$event.stopPropagation()"
+       class="w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl shadow-xl animate-slideUp">
+
+    <!-- Handle (mobile) -->
+    <div class="flex justify-center pt-3 pb-1 sm:hidden">
+      <div class="w-10 h-1 rounded-full bg-gray-300"></div>
+    </div>
+
+    <!-- Header -->
+    <div class="flex justify-between items-center px-5 py-4 border-b">
+      <h2 class="text-lg font-semibold text-gray-800">Edit Goal</h2>
+      <button (click)="closeEdit()" class="text-gray-400 hover:text-gray-700 transition text-xl">✕</button>
+    </div>
+
+    <!-- Form -->
+    <div class="p-5" [formGroup]="editForm">
+
+      <div class="mb-4">
+        <label class="block mb-1.5 text-sm font-medium text-gray-700">
+          Goal Title <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          formControlName="title"
+          class="w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition
+                 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+          [class.border-red-400]="editForm.get('title')?.invalid && editForm.get('title')?.touched"
+        />
+        <div *ngIf="editForm.get('title')?.invalid && editForm.get('title')?.touched"
+             class="text-red-500 text-xs mt-1">Title is required</div>
+      </div>
+
+      <div class="mb-5">
+        <label class="block mb-1.5 text-sm font-medium text-gray-700">Description (Optional)</label>
+        <textarea
+          formControlName="description"
+          rows="3"
+          class="w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition
+                 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+        ></textarea>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-3">
+        <button
+          (click)="closeEdit()"
+          class="flex-1 py-2.5 rounded-lg border border-gray-300 text-sm font-medium
+                 text-gray-700 hover:bg-gray-50 transition"
+        >
+          Cancel
+        </button>
+        <button
+          (click)="submitEdit()"
+          [disabled]="editForm.invalid || editSubmitting"
+          class="flex-1 py-2.5 rounded-lg text-sm font-semibold text-white transition
+                 bg-gradient-to-br from-indigo-500 to-purple-600
+                 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span *ngIf="!editSubmitting">Save Changes</span>
+          <span *ngIf="editSubmitting" class="flex items-center justify-center gap-2">
+            <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            Saving...
+          </span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── Goal Statistics Sheet ──────────────────────── -->
+<div *ngIf="goalStats"
+     class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 animate-fadeIn"
+     (click)="closeStats()">
+
+  <div (click)="$event.stopPropagation()"
+       class="w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl shadow-xl animate-slideUp
+              max-h-[90vh] overflow-y-auto">
+
+    <!-- Handle -->
+    <div class="flex justify-center pt-3 pb-1 sm:hidden">
+      <div class="w-10 h-1 rounded-full bg-gray-300"></div>
+    </div>
+
+    <!-- Header -->
+    <div class="flex justify-between items-center px-5 py-4 border-b sticky top-0 bg-white z-10">
+      <div>
+        <p class="text-xs text-gray-400 uppercase tracking-wide font-medium">Statistics</p>
+        <h2 class="text-base font-bold text-gray-800 leading-tight">{{ goalStats.title }}</h2>
+      </div>
+      <button (click)="closeStats()" class="text-gray-400 hover:text-gray-700 transition text-xl p-1">✕</button>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="statsLoading" class="p-5 animate-pulse space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div *ngFor="let i of [1,2,3,4]" class="h-20 bg-gray-100 rounded-xl"></div>
+      </div>
+      <div class="h-4 bg-gray-100 rounded w-1/3 mt-2"></div>
+      <div *ngFor="let i of [1,2,3,4,5,6,7]" class="h-6 bg-gray-100 rounded"></div>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!statsLoading" class="p-5 space-y-5">
+
+      <!-- ── 4 Stat Tiles ───────────────────────── -->
+      <div class="grid grid-cols-2 gap-3">
+
+        <div class="bg-indigo-50 rounded-xl p-3.5">
+          <p class="text-xs text-indigo-400 font-medium mb-1">Current Streak</p>
+          <p class="text-2xl font-bold text-indigo-700">{{ goalStats.currentStreak }}</p>
+          <p class="text-xs text-indigo-400">days 🔥</p>
+        </div>
+
+        <div class="bg-purple-50 rounded-xl p-3.5">
+          <p class="text-xs text-purple-400 font-medium mb-1">Best Streak</p>
+          <p class="text-2xl font-bold text-purple-700">{{ goalStats.bestStreak }}</p>
+          <p class="text-xs text-purple-400">days 🏆</p>
+        </div>
+
+        <div class="bg-yellow-50 rounded-xl p-3.5">
+          <p class="text-xs text-yellow-500 font-medium mb-1">Avg Rating</p>
+          <p class="text-2xl font-bold text-yellow-600">{{ goalStats.averageRating }}</p>
+          <p class="text-xs text-yellow-500">out of 5 ⭐</p>
+        </div>
+
+        <div class="bg-green-50 rounded-xl p-3.5">
+          <p class="text-xs text-green-500 font-medium mb-1">Completion</p>
+          <p class="text-2xl font-bold text-green-700">{{ goalStats.completionRate }}%</p>
+          <p class="text-xs text-green-500">last 30 days</p>
+        </div>
+
+      </div>
+
+      <!-- ── Days Logged ────────────────────────── -->
+      <div class="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-xl">
+        <div class="flex items-center gap-2 text-sm text-gray-600">
+          <span class="text-base">📅</span>
+          <span>Total days logged</span>
+        </div>
+        <span class="font-bold text-gray-800 text-sm">{{ goalStats.totalDaysLogged }} days</span>
+      </div>
+
+      <!-- ── Last 7 Days Bar Chart ──────────────── -->
+      <div>
+        <h3 class="text-sm font-semibold text-gray-700 mb-3">Last 7 Days</h3>
+
+        <div class="space-y-2">
+          <div *ngFor="let day of goalStats.last7Days" class="flex items-center gap-3">
+
+            <!-- Day label -->
+            <span class="text-xs text-gray-400 w-7 shrink-0 font-medium">
+              {{ day.date | date:'EEE' }}
+            </span>
+
+            <!-- Bar track -->
+            <div class="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden relative">
+              <div
+                class="h-full rounded-full transition-all duration-500"
+                [ngClass]="getRatingColor(day.rating)"
+                [style.width]="getRatingBarWidth(day.rating)"
+              ></div>
+              <!-- No-rating pattern -->
+              <div *ngIf="!day.rating"
+                   class="absolute inset-0 flex items-center px-2">
+                <span class="text-xs text-gray-300">—</span>
+              </div>
+            </div>
+
+            <!-- Rating label -->
+            <span class="text-xs font-semibold w-4 shrink-0 text-right"
+                  [ngClass]="day.rating ? 'text-gray-700' : 'text-gray-300'">
+              {{ day.rating ?? '—' }}
+            </span>
+
+            <!-- Notes tooltip indicator -->
+            <span *ngIf="day.notes" title="{{ day.notes }}"
+                  class="text-xs shrink-0 cursor-help">💬</span>
+
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap gap-2 mt-3">
+          <span class="flex items-center gap-1 text-xs text-gray-500">
+            <span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span> Excellent (5)
+          </span>
+          <span class="flex items-center gap-1 text-xs text-gray-500">
+            <span class="w-3 h-3 rounded-full bg-indigo-500 inline-block"></span> Good (4)
+          </span>
+          <span class="flex items-center gap-1 text-xs text-gray-500">
+            <span class="w-3 h-3 rounded-full bg-yellow-400 inline-block"></span> Average (3)
+          </span>
+          <span class="flex items-center gap-1 text-xs text-gray-500">
+            <span class="w-3 h-3 rounded-full bg-orange-400 inline-block"></span> Below Avg (2)
+          </span>
+          <span class="flex items-center gap-1 text-xs text-gray-500">
+            <span class="w-3 h-3 rounded-full bg-red-400 inline-block"></span> Poor (1)
+          </span>
+        </div>
+      </div>
+
+      <!-- ── Footer info ─────────────────────────── -->
+      <p class="text-xs text-center text-gray-400 pb-1">
+        Goal created {{ goalStats.daysSinceCreated }} days ago
+      </p>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── Delete Confirmation Sheet ───────────────────── -->
+<div *ngIf="goalToDelete"
+     class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 animate-fadeIn"
+     (click)="cancelDelete()">
+
+  <div (click)="$event.stopPropagation()"
+       class="w-full sm:max-w-sm bg-white rounded-t-2xl sm:rounded-2xl shadow-xl animate-slideUp p-5">
+
+    <!-- Handle (mobile) -->
+    <div class="flex justify-center mb-4 sm:hidden">
+      <div class="w-10 h-1 rounded-full bg-gray-300"></div>
+    </div>
+
+    <div class="text-center mb-5">
+      <div class="text-4xl mb-3">🗑️</div>
+      <h3 class="text-base font-semibold text-gray-800 mb-1">Delete Goal?</h3>
+      <p class="text-sm text-gray-500">
+        "<span class="font-medium text-gray-700">{{ goalToDelete.title }}</span>" and all its history will be permanently removed.
+      </p>
+    </div>
+
+    <div class="flex gap-3">
+      <button
+        (click)="cancelDelete()"
+        class="flex-1 py-2.5 rounded-lg border border-gray-300 text-sm font-medium
+               text-gray-700 hover:bg-gray-50 transition"
+      >
+        Cancel
+      </button>
+      <button
+        (click)="submitDelete()"
+        [disabled]="deleteSubmitting"
+        class="flex-1 py-2.5 rounded-lg text-sm font-semibold text-white transition
+               bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <span *ngIf="!deleteSubmitting">Delete</span>
+        <span *ngIf="deleteSubmitting" class="flex items-center justify-center gap-2">
+          <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          Deleting...
+        </span>
+      </button>
+    </div>
+
+  </div>
+</div>

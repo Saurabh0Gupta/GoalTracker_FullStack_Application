@@ -1,0 +1,118 @@
+<div class="min-h-screen bg-gray-50 pb-10 sm:pb-12">
+
+  <!-- Header -->
+  <div class="bg-white shadow-sm p-4 grid grid-cols-[auto_1fr_auto] items-center gap-4">
+    <button
+      (click)="goBack()"
+      class="text-blue-600 text-sm sm:text-base px-2 py-1 hover:underline"
+    >
+      ← Back
+    </button>
+
+    <h2 class="text-center text-lg sm:text-xl font-semibold text-gray-800">
+      Add Goal
+    </h2>
+
+    <div class="w-[60px]"></div>
+  </div>
+
+  <!-- Content -->
+  <div class="max-w-xl mx-auto px-4 py-6 sm:py-10">
+    <form [formGroup]="goalForm" (ngSubmit)="onSubmit()">
+
+      <!-- Title -->
+      <div class="mb-4 sm:mb-6">
+        <label for="title" class="block mb-1.5 sm:mb-2 text-sm sm:text-base font-medium text-gray-700">
+          Goal Title <span class="text-red-500">*</span>
+        </label>
+
+        <input
+          id="title"
+          type="text"
+          formControlName="title"
+          placeholder="Daily meditation"
+          class="w-full rounded border px-3 py-2 text-sm sm:text-base outline-none transition
+                 focus:border-blue-500"
+          [class.border-red-500]="title?.invalid && title?.touched"
+        />
+
+        <div class="text-xs text-gray-500 mt-1">
+          {{ title?.value?.length || 0 }} / 200 characters
+        </div>
+
+        <div *ngIf="title?.invalid && title?.touched" class="text-red-500 text-xs sm:text-sm mt-1">
+          <span *ngIf="title?.errors?.['required']">Goal title is required</span>
+          <span *ngIf="title?.errors?.['maxlength']">Title cannot exceed 200 characters</span>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-5 sm:mb-8">
+        <label for="description" class="block mb-1.5 sm:mb-2 text-sm sm:text-base font-medium text-gray-700">
+          Description (Optional)
+        </label>
+
+        <textarea
+          id="description"
+          formControlName="description"
+          rows="3"
+          placeholder="10 minutes of mindfulness in the morning"
+          class="w-full rounded border px-3 py-2 text-sm sm:text-base outline-none focus:border-blue-500"
+        ></textarea>
+
+        <div class="text-xs text-gray-500 mt-1">
+          {{ description?.value?.length || 0 }} / 500 characters
+        </div>
+      </div>
+
+      <!-- Templates -->
+      <div class="my-6 sm:my-10">
+        <h3 class="text-sm sm:text-base font-semibold mb-3 sm:mb-4 text-gray-800">
+          💡 Popular templates:
+        </h3>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4">
+          <button
+            *ngFor="let template of templates"
+            type="button"
+            (click)="useTemplate(template)"
+            class="flex flex-col items-center justify-center p-2.5 sm:p-4 bg-white border-2 border-gray-200 rounded-lg
+                   transition hover:border-blue-500 hover:shadow-sm"
+          >
+            <span class="text-2xl sm:text-3xl mb-1">{{ template.icon }}</span>
+            <span class="text-xs sm:text-sm text-gray-800 text-center leading-tight">
+              {{ template.title }}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Info Banner -->
+      <div class="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 rounded-lg mb-4 sm:mb-6 bg-blue-50 text-gray-800">
+        <span class="text-lg sm:text-xl shrink-0">ℹ️</span>
+        <span class="text-sm sm:text-base">
+          You have {{ activeGoalsCount }} of {{ maxGoals }} active goals
+        </span>
+      </div>
+
+      <!-- Submit -->
+      <button
+        type="submit"
+        [disabled]="goalForm.invalid || activeGoalsCount >= maxGoals || submitting"
+        class="w-full bg-blue-600 text-white font-medium py-2.5 text-sm sm:text-base rounded-lg
+               disabled:opacity-50 disabled:cursor-not-allowed
+               hover:bg-blue-700 transition"
+      >
+        <span *ngIf="!submitting">Create Goal</span>
+        <span *ngIf="submitting" class="flex items-center justify-center gap-2">
+          <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          Creating...
+        </span>
+      </button>
+
+    </form>
+  </div>
+</div>

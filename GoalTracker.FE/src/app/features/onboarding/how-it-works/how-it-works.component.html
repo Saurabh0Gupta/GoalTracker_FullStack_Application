@@ -1,0 +1,92 @@
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-xl shadow-lg p-8 md:p-6 animate-fade-in">
+        <!-- Header -->
+        <div class="text-right mb-5">
+            <span class="text-gray-500 text-sm">3/3</span>
+        </div>
+        <!-- Title -->
+        <h2 class="text-2xl font-semibold text-gray-800 mb-1">
+            How It Works
+        </h2>
+        <p class="text-lg text-gray-700 mb-3">
+            ⭐ Rate Your Goals Daily
+        </p>
+        <p class="text-gray-500 mb-6">
+            Every evening, reflect on your progress with a simple 1-5 rating
+        </p>
+        <!-- Demo Card -->
+        <div class="bg-gray-50 rounded-xl p-5 mb-6">
+            <!-- Goal -->
+            <div class="flex items-center border-b pb-4 mb-4">
+                <span class="text-3xl mr-4">📚</span>
+                <span class="text-lg font-semibold text-gray-800">
+                    {{goalTitle}}
+                </span>
+            </div>
+            <!-- Question -->
+            <p class="font-semibold text-gray-800 mb-3">
+                How did it go today?
+            </p>
+            <!-- Rating Buttons -->
+            <div class="flex gap-2 mb-5">
+
+                <button *ngFor="let i of [1,2,3,4,5]" (click)="selectRating(i)" class="flex-1 flex flex-col items-center justify-center border rounded-lg py-3 transition-all duration-200
+                   border-gray-300 bg-white hover:border-indigo-500" [ngClass]="{
+              'border-indigo-500 bg-indigo-50 scale-105 shadow-sm': selectedRating >= i
+            }">
+                    <span class="text-2xl transition" [ngClass]="{'scale-125': selectedRating >= i}">
+                        ⭐
+                    </span>
+                    <span class="text-xs text-gray-500 mt-1">
+                        {{ i }}
+                    </span>
+                </button>
+            </div>
+            <!-- Notes -->
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">
+                    Notes (optional):
+                </label>
+
+                <textarea rows="2" [(ngModel)]="sampleNotes" placeholder="Finished chapter 5, exciting!" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm resize-none
+                   focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="mb-6">
+            <h3 class="text-sm font-semibold text-gray-700 mb-3">
+                What ratings mean:
+            </h3>
+            <div class="space-y-3">
+                <div *ngFor="let rating of ratingDescriptions" class="flex items-start gap-3 bg-gray-50 rounded-lg p-3">
+                    <!-- Stars -->
+                    <div class="text-sm whitespace-nowrap">
+                        <span *ngFor="let i of [1,2,3,4,5]">
+                            {{ i <= rating.value ? '⭐' : '☆' }} 
+                        </span>
+                    </div>
+                    <!-- Text -->
+                    <div class="text-sm text-gray-600">
+                        <strong class="text-gray-800">
+                            {{ rating.label }}
+                        </strong>
+                        - {{ rating.description }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Button -->
+        <button (click)="goToDashboard()" class="w-full bg-indigo-600 text-white py-2.5 rounded-lg font-semibold text-sm
+               hover:bg-indigo-700 transition">
+            Go to Dashboard
+        </button>
+        <!-- Progress Dots -->
+        <div class="flex justify-center gap-2 mt-6">
+            <span class="h-3 w-3 rounded-full bg-gray-300"></span>
+            <span class="h-3 w-3 rounded-full bg-gray-300"></span>
+            <span class="h-3 w-8 rounded-md bg-indigo-600"></span>
+        </div>
+    </div>
+</div>
