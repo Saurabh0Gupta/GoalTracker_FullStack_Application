@@ -11,5 +11,6 @@ namespace GoalTracker.Core.Interfaces
         Task DeleteGoalAsync(Guid goalId, Guid userId);
         Task<IEnumerable<GoalDto>> GetGoalByUserIdAsync(Guid userId);
         Task<GoalStatsDto> GetGoalStatsAsync(Guid goalId, Guid userId);
+        Task<OverallStatsDto> GetOverallStatsAsync(Guid userId);
     }
 }
