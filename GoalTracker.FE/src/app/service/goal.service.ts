@@ -34,6 +34,11 @@ export class GoalService {
     return this.httpclient.delete(this.url + `/${goalId}`, { withCredentials: true });
   }
 
+  deleteGoalById(goalId: string): Observable<any> {
+    console.log('Deleting goal with ID:', goalId);
+    return this.httpclient.delete(this.url + `/${goalId}`, { withCredentials: true });
+  }
+
   getGoalStats(goalId: string): Observable<any> {
     return this.httpclient.get(this.url + `/${goalId}/stats`, { withCredentials: true });
   }
