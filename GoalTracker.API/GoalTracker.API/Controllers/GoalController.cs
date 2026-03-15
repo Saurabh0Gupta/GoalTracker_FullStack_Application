@@ -62,6 +62,13 @@ namespace GoalTracker.API.Controllers.GoalController
             return Ok(stats);
         }
 
+        [HttpGet("overallStats")]
+        public async Task<IActionResult> GetOverallStats()
+        {
+            var stats = await _goalService.GetOverallStatsAsync(GetUserId());
+            return Ok(stats);
+        }
+
         [HttpGet("goalByUserId/{id}")]
         public async Task<IActionResult> GetGoalByUserId(Guid id)
         {

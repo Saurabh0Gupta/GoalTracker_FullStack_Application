@@ -1,0 +1,8 @@
+/* Smooth calendar day transitions */
+.calendar-day {
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.calendar-day:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}

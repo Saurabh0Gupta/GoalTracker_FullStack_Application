@@ -13,6 +13,7 @@ export const routes: Routes = [
     {path: 'dashboard', canActivate: [authGuard, onboardingGuard], loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)},
     {path: 'add-goal', canActivate: [authGuard], loadComponent: () => import('./features/goal/add-goal/add-goal.component').then(m => m.AddGoalComponent)},
     {path: 'rate-goal/:goalId', canActivate: [authGuard], loadComponent: () => import('./features/goal/rate-goal/rate-goal.component').then(m => m.RateGoalComponent)},
+    {path: 'overall-stats', canActivate: [authGuard, onboardingGuard], loadComponent: () => import('./features/overall-stats/overall-stats.component').then(m => m.OverallStatsComponent)},
     {path: 'logout', canActivate: [logoutGuard], loadComponent: () => import('./components/login/login.component').then(m => m.LoginComponent)},
     {path: '**', redirectTo: 'login'},
 ];

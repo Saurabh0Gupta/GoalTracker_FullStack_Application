@@ -37,4 +37,8 @@ export class GoalService {
   getGoalStats(goalId: string): Observable<any> {
     return this.httpclient.get(this.url + `/${goalId}/stats`, { withCredentials: true });
   }
+
+  getOverallStats(): Observable<any> {
+    return this.httpclient.get(this.url + '/overallStats', { withCredentials: true });
+  }
 }

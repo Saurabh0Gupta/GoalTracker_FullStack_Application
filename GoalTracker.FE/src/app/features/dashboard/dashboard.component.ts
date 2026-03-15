@@ -62,6 +62,10 @@ export class DashboardComponent {
     this.router.navigate(['/add-goal']);
   }
 
+  openOverallStats(): void {
+    this.router.navigate(['/overall-stats']);
+  }
+
   rateGoal(goalId: string): void {
     this.router.navigate(['/rate-goal', goalId]);
   }
